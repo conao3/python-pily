@@ -1,4 +1,12 @@
-# pily
+<p align="center"><img src="docs/assets/banner.png" alt="pily: A Lisp reader and REPL written in Python" width="880"></p>
+
+<p align="center"><strong>A Lisp reader and REPL written in Python</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/python-pily" alt="License"></a> <a href="https://github.com/conao3/python-pily/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-pily?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>pily</h1>
 
 A Lisp reader and REPL implementation written in Python. Pily parses S-expressions into a structured AST using Pydantic models, providing type-safe representations of Lisp data structures.
 
