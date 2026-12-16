@@ -1,6 +1,6 @@
-## Errors
-
 import pydantic
+
+# Errors
 
 
 class PilyError(Exception):
@@ -15,15 +15,16 @@ class RuntimeError(PilyError):
     pass
 
 
-## Values
+# Values
+
 
 class Value(pydantic.BaseModel):
     pass
 
 
 class ValueCons(Value):
-    car: Value
-    cdr: Value
+    car: pydantic.SerializeAsAny[Value]
+    cdr: pydantic.SerializeAsAny[Value]
 
 
 class ValueAtom(Value):
@@ -51,12 +52,14 @@ class ValueChar(ValueAtom):
 
 
 class ValueMultiple(ValueAtom):
-    values: list[Value]
+    values: list[pydantic.SerializeAsAny[Value]]
 
 
-## Cache
+# Cache
+
 
 class Const(pydantic.BaseModel):
     pass
+
 
 const = Const()

@@ -8,20 +8,7 @@
 
 <h1>pily</h1>
 
-A Lisp reader and REPL implementation written in Python. Pily parses S-expressions into a structured AST using Pydantic models, providing type-safe representations of Lisp data structures.
-
-## Features
-
-- Interactive REPL for exploring S-expressions
-- Full S-expression reader supporting atoms, cons cells, and nested lists
-- Type-safe AST representation using Pydantic models
-- Support for common Lisp syntax including:
-  - Integers and floating-point numbers
-  - Strings (double-quoted)
-  - Symbols
-  - Quote syntax (`'expr`)
-  - Comments (semicolon-style)
-  - Dotted pairs
+Pily reads Lisp S-expressions into an abstract syntax tree (AST) built from Pydantic models. It recognizes integers, floating-point numbers, double-quoted strings, symbols, quotes, nested lists, and dotted pairs. Semicolon comments are ignored outside strings. Pily reads and displays forms; it does not evaluate Lisp code.
 
 ## Installation
 
@@ -41,40 +28,52 @@ poetry install
 
 ### Interactive REPL
 
-Start the REPL:
+Run `pily` or `python -m pily` to start the REPL. It displays the first form on each line. A reader error is reported without ending the session; send EOF to quit.
 
-```bash
-pily
-```
-
-Example session:
-
-```
+```text
 pily> (+ 1 2)
-car=ValueSymbol(name='+') cdr=car=ValueInteger(value=1) cdr=car=ValueInteger(value=2) cdr=ValueSymbol(name='nil')
-
-pily> 'hello
-car=ValueSymbol(name='quote') cdr=car=ValueSymbol(name='hello') cdr=ValueSymbol(name='nil')
-
+car=ValueSymbol(name='+') cdr=ValueCons(car=ValueInteger(value=1), cdr=ValueCons(car=ValueInteger(value=2), cdr=ValueSymbol(name='nil')))
+pily> (left . right)
+car=ValueSymbol(name='left') cdr=ValueSymbol(name='right')
 pily> "a string"
 value='a string'
 ```
 
-### Programmatic Usage
+### Batch input
+
+Use `-e` or `--expression` to read every form in a string without opening a prompt. Each form is printed on its own line, including top-level `nil`. Invalid input produces a diagnostic on stderr and exits with status 1, without printing partial results.
+
+```console
+$ pily --expression '42 "ready"'
+value=42
+value='ready'
+```
+
+### Python API
 
 ```python
 from pily import rep
 
-# Read and evaluate an expression
-result = rep.read("(a b c)")
-print(result)
+first = rep.read("(a b c)")
+forms = rep.read_all("42 ; ignore this comment\n '(a . b) nil")
 ```
+
+`rep.read()` reads only the first form. For compatibility, it returns `None` for empty input or a top-level `nil` (including `()`). `rep.read_all()` reads the complete input and returns a list of Pydantic values, with explicit `nil` kept as a symbol. Malformed forms raise `pily.types.ReaderError`; unsupported reader syntax raises `NotImplementedError`.
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11 or newer
 - pydantic
 - more-itertools
+
+## Development
+
+Run the offline test suite and type check after installing the Poetry dependencies:
+
+```bash
+poetry run python -m unittest discover -s tests
+poetry run mypy src tests
+```
 
 ## License
 
